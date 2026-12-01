@@ -69,6 +69,7 @@
 //! | [`multicore`] | starting cores 1-3, reusing them, an executor per core |
 //! | [`cache`] | data cache maintenance |
 //! | [`sdhci`] | SD cards / eMMC (EMMC2, Arasan EMMC) |
+//! | [`pcie`] | PCIe root complex, enumeration, VL805 |
 //! | [`framebuffer`] | firmware framebuffer, text console |
 //! | [`firmware_gpio`] | firmware-owned expander GPIOs |
 //! | [`avs`] | SoC temperature sensor |
@@ -118,6 +119,7 @@ pub mod legacy_irq;
 pub mod mailbox;
 pub mod otp;
 pub mod pac;
+pub mod pcie;
 pub mod pcm;
 pub mod pmu;
 pub mod power;

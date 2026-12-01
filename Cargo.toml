@@ -281,3 +281,9 @@ required-features = ["embedded-sdmmc"]
 [[example]]
 name = "framebuffer"
 path = "examples/display/framebuffer.rs"
+
+# ---- examples/pcie/: PCIe and xHCI
+
+[[example]]
+name = "pcie_scan"
+path = "examples/pcie/pcie_scan.rs"
