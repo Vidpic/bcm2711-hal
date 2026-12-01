@@ -259,3 +259,19 @@ required-features = ["embassy-executor", "async"]
 name = "power_governor"
 path = "examples/async/power_governor.rs"
 required-features = ["embassy-executor"]
+
+# ---- examples/storage/: SD/eMMC and A/B updates
+
+[[example]]
+name = "sd_card"
+path = "examples/storage/sd_card.rs"
+
+[[example]]
+name = "sd_fat"
+path = "examples/storage/sd_fat.rs"
+required-features = ["embedded-sdmmc"]
+
+[[example]]
+name = "ab_update"
+path = "examples/storage/ab_update.rs"
+required-features = ["embedded-sdmmc"]

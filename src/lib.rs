@@ -68,6 +68,7 @@
 //! | [`otp`] | OTP rows (read-only, direct) |
 //! | [`multicore`] | starting cores 1-3, reusing them, an executor per core |
 //! | [`cache`] | data cache maintenance |
+//! | [`sdhci`] | SD cards / eMMC (EMMC2, Arasan EMMC) |
 //! | [`firmware_gpio`] | firmware-owned expander GPIOs |
 //! | [`avs`] | SoC temperature sensor |
 //! | [`bsc_slave`] | I2C / SPI slave |
@@ -120,6 +121,7 @@ pub mod pmu;
 pub mod power;
 pub mod pwm;
 pub mod rng;
+pub mod sdhci;
 pub mod smi;
 pub mod spi;
 pub mod system;
