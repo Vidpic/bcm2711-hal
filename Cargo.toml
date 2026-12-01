@@ -310,6 +310,16 @@ name = "usb_serial_embassy"
 path = "examples/usb/usb_serial_embassy.rs"
 required-features = ["embassy-executor", "embassy-usb"]
 
+[[example]]
+name = "usb_host_enum"
+path = "examples/usb/usb_host_enum.rs"
+required-features = ["usb-host"]
+
+[[example]]
+name = "usb_host_irq"
+path = "examples/usb/usb_host_irq.rs"
+required-features = ["usb-host"]
+
 # ---- examples/net/: Ethernet
 
 [[example]]
