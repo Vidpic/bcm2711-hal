@@ -183,6 +183,12 @@ path = "examples/bus/pcm_tone.rs"
 name = "smi"
 path = "examples/bus/smi.rs"
 
+# ---- examples/dma/: DMA
+
+[[example]]
+name = "dma_memcpy"
+path = "examples/dma/dma_memcpy.rs"
+
 # ---- examples/system/: interrupts, cores, watchdog, firmware and board info
 
 [[example]]
@@ -210,6 +216,11 @@ path = "examples/system/pmu_bench.rs"
 [[example]]
 name = "embassy_async"
 path = "examples/async/embassy_async.rs"
+required-features = ["embassy-executor", "async"]
+
+[[example]]
+name = "async_irq"
+path = "examples/async/async_irq.rs"
 required-features = ["embassy-executor", "async"]
 
 [[example]]

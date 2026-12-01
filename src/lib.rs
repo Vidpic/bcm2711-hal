@@ -54,6 +54,7 @@
 //! | [`i2c`] | BSC I2C masters 0, 1, 3, 4, 5, 6 |
 //! | [`pwm`] | PWM0, PWM1 |
 //! | [`pcm`] | PCM / I2S |
+//! | [`dma`] | DMA controller (normal, lite and DMA4 channels) |
 //! | [`clocks`] | clock manager (GPCLK0-2, PWM, PCM, SMI, UART and EMMC clocks), firmware clocks |
 //! | [`timer`] | system timer (1 MHz, alarms) |
 //! | [`arch_timer`] | ARM generic timer (54 MHz), delay, per-core timer |
@@ -96,6 +97,7 @@ pub mod aux;
 pub mod bsc_slave;
 pub mod cache;
 pub mod clocks;
+pub mod dma;
 pub mod gpio;
 pub mod i2c;
 pub mod interrupt;
