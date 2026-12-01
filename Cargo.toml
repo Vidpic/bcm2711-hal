@@ -139,6 +139,10 @@ path = "examples/gpio/blinky.rs"
 name = "gpio_interrupt"
 path = "examples/gpio/gpio_interrupt.rs"
 
+[[example]]
+name = "gpclk"
+path = "examples/gpio/gpclk.rs"
+
 # ---- examples/serial/: UARTs
 
 [[example]]

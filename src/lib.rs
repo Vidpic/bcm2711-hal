@@ -49,6 +49,7 @@
 //! |---|---|
 //! | [`gpio`] | GPIO pins, events, pads |
 //! | [`uart`] | PL011 UART0, 2, 3, 4, 5 |
+//! | [`clocks`] | clock manager (GPCLK0-2, PWM, PCM, SMI, UART and EMMC clocks), firmware clocks |
 //! | [`timer`] | system timer (1 MHz, alarms) |
 //! | [`arch_timer`] | ARM generic timer (54 MHz), delay, per-core timer |
 //! | [`time`] | `core::time` `Instant`, sleeps and delay on the generic timer, idle hook |
@@ -83,6 +84,7 @@ pub mod arm_timer;
 #[cfg(any(feature = "async", feature = "embassy-usb"))]
 pub mod asynch;
 pub mod cache;
+pub mod clocks;
 pub mod gpio;
 pub mod interrupt;
 pub mod legacy_irq;
