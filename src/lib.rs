@@ -50,6 +50,10 @@
 //! | [`gpio`] | GPIO pins, events, pads |
 //! | [`uart`] | PL011 UART0, 2, 3, 4, 5 |
 //! | [`aux`] | mini UART (UART1), SPI1, SPI2 |
+//! | [`spi`] | SPI0, 3, 4, 5, 6 masters |
+//! | [`i2c`] | BSC I2C masters 0, 1, 3, 4, 5, 6 |
+//! | [`pwm`] | PWM0, PWM1 |
+//! | [`pcm`] | PCM / I2S |
 //! | [`clocks`] | clock manager (GPCLK0-2, PWM, PCM, SMI, UART and EMMC clocks), firmware clocks |
 //! | [`timer`] | system timer (1 MHz, alarms) |
 //! | [`arch_timer`] | ARM generic timer (54 MHz), delay, per-core timer |
@@ -61,6 +65,8 @@
 //! | [`mailbox`] | VideoCore property interface (board info, clocks, power, temperature) |
 //! | [`multicore`] | starting cores 1-3, reusing them, an executor per core |
 //! | [`cache`] | data cache maintenance |
+//! | [`bsc_slave`] | I2C / SPI slave |
+//! | [`smi`] | secondary memory interface (parallel bus) |
 //! | [`legacy_irq`] | ARMC legacy interrupt controller |
 //! | [`pmu`] | CPU performance counters |
 //! | [`power`] | low-power waits (WFE, event stream), CPU load, ARM clock, frequency governor |
@@ -87,15 +93,21 @@ pub mod asynch;
 // `aux` is a reserved file name on Windows, so the files live elsewhere.
 #[path = "auxiliary/mod.rs"]
 pub mod aux;
+pub mod bsc_slave;
 pub mod cache;
 pub mod clocks;
 pub mod gpio;
+pub mod i2c;
 pub mod interrupt;
 pub mod legacy_irq;
 pub mod mailbox;
 pub mod pac;
+pub mod pcm;
 pub mod pmu;
 pub mod power;
+pub mod pwm;
+pub mod smi;
+pub mod spi;
 pub mod time;
 pub mod timer;
 pub mod typelevel;

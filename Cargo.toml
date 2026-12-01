@@ -143,6 +143,10 @@ path = "examples/gpio/gpio_interrupt.rs"
 name = "gpclk"
 path = "examples/gpio/gpclk.rs"
 
+[[example]]
+name = "pwm_fade"
+path = "examples/gpio/pwm_fade.rs"
+
 # ---- examples/serial/: UARTs
 
 [[example]]
@@ -156,8 +160,28 @@ path = "examples/serial/mini_uart.rs"
 # ---- examples/bus/: I2C, SPI, PCM and SMI
 
 [[example]]
+name = "i2c_scan"
+path = "examples/bus/i2c_scan.rs"
+
+[[example]]
+name = "i2c_slave"
+path = "examples/bus/i2c_slave.rs"
+
+[[example]]
+name = "spi_loopback"
+path = "examples/bus/spi_loopback.rs"
+
+[[example]]
 name = "aux_spi"
 path = "examples/bus/aux_spi.rs"
+
+[[example]]
+name = "pcm_tone"
+path = "examples/bus/pcm_tone.rs"
+
+[[example]]
+name = "smi"
+path = "examples/bus/smi.rs"
 
 # ---- examples/system/: interrupts, cores, watchdog, firmware and board info
 
