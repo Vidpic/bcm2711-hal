@@ -275,3 +275,9 @@ required-features = ["embedded-sdmmc"]
 name = "ab_update"
 path = "examples/storage/ab_update.rs"
 required-features = ["embedded-sdmmc"]
+
+# ---- examples/display/: HDMI framebuffer
+
+[[example]]
+name = "framebuffer"
+path = "examples/display/framebuffer.rs"

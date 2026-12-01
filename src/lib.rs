@@ -69,6 +69,7 @@
 //! | [`multicore`] | starting cores 1-3, reusing them, an executor per core |
 //! | [`cache`] | data cache maintenance |
 //! | [`sdhci`] | SD cards / eMMC (EMMC2, Arasan EMMC) |
+//! | [`framebuffer`] | firmware framebuffer, text console |
 //! | [`firmware_gpio`] | firmware-owned expander GPIOs |
 //! | [`avs`] | SoC temperature sensor |
 //! | [`bsc_slave`] | I2C / SPI slave |
@@ -109,6 +110,7 @@ pub mod clocks;
 pub mod dma;
 pub mod eeprom;
 pub mod firmware_gpio;
+pub mod framebuffer;
 pub mod gpio;
 pub mod i2c;
 pub mod interrupt;
