@@ -287,3 +287,15 @@ path = "examples/display/framebuffer.rs"
 [[example]]
 name = "pcie_scan"
 path = "examples/pcie/pcie_scan.rs"
+
+# ---- examples/net/: Ethernet
+
+[[example]]
+name = "ethernet_ping"
+path = "examples/net/ethernet_ping.rs"
+required-features = ["smoltcp"]
+
+[[example]]
+name = "embassy_net"
+path = "examples/net/embassy_net.rs"
+required-features = ["embassy-executor", "embassy-net"]

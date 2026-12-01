@@ -81,6 +81,7 @@
 //! | [`system`] | reboot, reboot into a partition, tryboot, power off |
 //! | [`update`] | A/B OS updates (`autoboot.txt`, tryboot), bootloader update files, SHA-256 |
 //! | [`eeprom`] | bootloader SPI EEPROM, read-only (JEDEC ID, config, version) |
+//! | `ethernet` | GENET Ethernet, `ethernet` feature; `smoltcp` device with the `smoltcp` feature, `embassy-net` driver with the `embassy-net` feature |
 //! | `embassy` | `embassy-time` driver, an executor per core that sleeps in WFE, `embassy-time` / `embassy-executor` features |
 //! | `asynch` | helpers of the `embedded-hal-async` / `embedded-io-async` drivers (GPIO, UART, mini UART, I2C, SPI, delay), `async` feature |
 //!
@@ -159,6 +160,8 @@ compile_error!(
      exclusive; disable default features to use the single-core one"
 );
 
+#[cfg(feature = "ethernet")]
+pub mod ethernet;
 
 #[cfg(feature = "embassy-time")]
 pub mod embassy;
