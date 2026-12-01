@@ -83,6 +83,7 @@
 //! | [`eeprom`] | bootloader SPI EEPROM, read-only (JEDEC ID, config, version) |
 //! | `usb` | USB 2.0 device (DWC2), `usb` feature |
 //! | `usb_host` | USB 2.0 host on the DWC2 (one device, polled or interrupt-driven), `usb-host` feature |
+//! | `xhci` | USB 3 host on a PCIe xHCI controller (VL805, CM4 PCIe cards): root ports and hubs, control/bulk/interrupt, mass storage, `xhci` feature |
 //! | `ethernet` | GENET Ethernet, `ethernet` feature; `smoltcp` device with the `smoltcp` feature, `embassy-net` driver with the `embassy-net` feature |
 //! | `embassy` | `embassy-time` driver, an executor per core that sleeps in WFE, `embassy-time` / `embassy-executor` features |
 //! | `asynch` | helpers of the `embedded-hal-async` / `embedded-io-async` drivers (GPIO, UART, mini UART, I2C, SPI, delay), `async` feature |
@@ -172,6 +173,8 @@ pub mod embassy;
 pub mod usb;
 #[cfg(feature = "usb-host")]
 pub mod usb_host;
+#[cfg(feature = "xhci")]
+pub mod xhci;
 
 pub use fugit;
 

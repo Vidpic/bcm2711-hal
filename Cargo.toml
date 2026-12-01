@@ -288,6 +288,11 @@ path = "examples/display/framebuffer.rs"
 name = "pcie_scan"
 path = "examples/pcie/pcie_scan.rs"
 
+[[example]]
+name = "xhci_scan"
+path = "examples/pcie/xhci_scan.rs"
+required-features = ["xhci"]
+
 # ---- examples/usb/: USB device and host
 
 [[example]]
