@@ -288,6 +288,28 @@ path = "examples/display/framebuffer.rs"
 name = "pcie_scan"
 path = "examples/pcie/pcie_scan.rs"
 
+# ---- examples/usb/: USB device and host
+
+[[example]]
+name = "usb_serial"
+path = "examples/usb/usb_serial.rs"
+required-features = ["usb"]
+
+[[example]]
+name = "usb_serial_irq"
+path = "examples/usb/usb_serial_irq.rs"
+required-features = ["usb"]
+
+[[example]]
+name = "usb_serial_dual"
+path = "examples/usb/usb_serial_dual.rs"
+required-features = ["usb"]
+
+[[example]]
+name = "usb_serial_embassy"
+path = "examples/usb/usb_serial_embassy.rs"
+required-features = ["embassy-executor", "embassy-usb"]
+
 # ---- examples/net/: Ethernet
 
 [[example]]
