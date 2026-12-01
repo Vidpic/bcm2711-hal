@@ -149,6 +149,16 @@ path = "examples/gpio/gpclk.rs"
 name = "uart_echo"
 path = "examples/serial/uart_echo.rs"
 
+[[example]]
+name = "mini_uart"
+path = "examples/serial/mini_uart.rs"
+
+# ---- examples/bus/: I2C, SPI, PCM and SMI
+
+[[example]]
+name = "aux_spi"
+path = "examples/bus/aux_spi.rs"
+
 # ---- examples/system/: interrupts, cores, watchdog, firmware and board info
 
 [[example]]

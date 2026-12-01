@@ -49,6 +49,7 @@
 //! |---|---|
 //! | [`gpio`] | GPIO pins, events, pads |
 //! | [`uart`] | PL011 UART0, 2, 3, 4, 5 |
+//! | [`aux`] | mini UART (UART1), SPI1, SPI2 |
 //! | [`clocks`] | clock manager (GPCLK0-2, PWM, PCM, SMI, UART and EMMC clocks), firmware clocks |
 //! | [`timer`] | system timer (1 MHz, alarms) |
 //! | [`arch_timer`] | ARM generic timer (54 MHz), delay, per-core timer |
@@ -83,6 +84,9 @@ pub mod arm_local;
 pub mod arm_timer;
 #[cfg(any(feature = "async", feature = "embassy-usb"))]
 pub mod asynch;
+// `aux` is a reserved file name on Windows, so the files live elsewhere.
+#[path = "auxiliary/mod.rs"]
+pub mod aux;
 pub mod cache;
 pub mod clocks;
 pub mod gpio;
