@@ -1,0 +1,25 @@
+# Boot configuration for bcm2711-hal programs (Pi 4, Pi 400, CM4).
+# Goes on the FAT boot partition next to kernel8.img, start4.elf and fixup4.dat.
+
+arm_64bit=1
+kernel=kernel8.img
+# The image is linked for 0x80000.
+kernel_address=0x80000
+
+# The I2C, SPI and mini UART dividers are computed from the core clock,
+# so keep it at 500 MHz instead of letting it drop to 250 MHz when idle.
+core_freq=500
+core_freq_min=500
+
+# PL011 reference clock that the `uart` module expects.
+init_uart_clock=48000000
+
+# The program sets up the UART pins itself.
+enable_uart=0
+disable_splash=1
+
+# USB device mode (`usb` feature) needs otg_mode=0, the default. On a CM4,
+# also leave USB_OTG_ID unconnected; grounding it selects host mode.
+
+# _start stops the watchdog, so kernel_watchdog_timeout has no lasting
+# effect. Start it from the program with watchdog::Watchdog::start.

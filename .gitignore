@@ -1,0 +1,21 @@
+# Build output
+/target
+/build
+/images
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+
+# Python (tools/)
+__pycache__/
+*.pyc
+.venv/
+
+# Serial logs (tio, picocom) and other local artifacts
+*.log
+*.rs.bk
+Cargo.lock.bak

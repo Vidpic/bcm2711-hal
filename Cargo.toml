@@ -1,0 +1,180 @@
+[package]
+name = "bcm2711-hal"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.91"
+description = "Bare-metal hardware abstraction layer for the Broadcom BCM2711 (Raspberry Pi 4 / CM4)"
+license = "MIT OR Apache-2.0"
+keywords = ["no-std", "embedded", "raspberry-pi", "bcm2711", "aarch64"]
+categories = ["embedded", "hardware-support", "no-std"]
+repository = "https://github.com/Vidpic/bcm2711-hal"
+readme = "README.md"
+autoexamples = false
+include = ["/src", "/examples", "/boot", "/build.rs", "/link.x", "/README.md", "/docs", "/CHANGELOG.md", "/LICENSE-MIT", "/LICENSE-APACHE"]
+
+[package.metadata.docs.rs]
+targets = ["aarch64-unknown-none"]
+features = ["usb", "usb-host", "xhci", "smoltcp", "embassy-executor", "embassy-net", "embedded-graphics", "embedded-sdmmc", "async", "embassy-usb", "defmt"]
+rustdoc-args = ["--cfg", "docsrs"]
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(docsrs)"] }
+
+[lints.rustdoc]
+broken_intra_doc_links = "deny"
+private_intra_doc_links = "warn"
+bare_urls = "warn"
+
+[lib]
+test = true
+bench = false
+
+[features]
+default = ["rt", "critical-section-impl"]
+# Boot code (`_start`, EL2 -> EL1, stack, BSS, MMU, vectors), the `entry!`
+# macro and the `link.x` linker script.
+rt = []
+# A `critical-section` implementation that masks IRQs and takes a spinlock,
+# so it is safe across all four cores.
+critical-section-impl = ["critical-section/restore-state-u64"]
+# A `critical-section` implementation for programs that use only one core:
+# masks IRQ/FIQ on the calling core, no spinlock (so no exclusive
+# accesses). Use instead of `critical-section-impl`, not with it.
+critical-section-single-core = ["critical-section/restore-state-u64"]
+# USB device mode: a `usb-device` bus driver for the DWC2 controller.
+usb = ["dep:usb-device"]
+# `embassy-usb-driver` implementation for the same controller: async USB
+# device stack (`embassy-usb`), polled or interrupt-driven.
+embassy-usb = ["usb", "dep:embassy-usb-driver"]
+# USB host mode on the same DWC2 controller (one device on the root port,
+# no hubs), polled or interrupt-driven. Untested on hardware.
+usb-host = []
+# USB 3 host on a PCIe xHCI controller (the Pi 4B's VL805, or an xHCI card
+# on a CM4 carrier): root ports and hubs, control/bulk/interrupt transfers,
+# mass storage. Reuses the descriptor types of `usb-host`. Untested on
+# hardware.
+xhci = ["usb-host"]
+# GENET Ethernet MAC + BCM54213PE PHY (raw frames, link, statistics).
+ethernet = []
+# `smoltcp::phy::Device` for the GENET (smoltcp 0.14).
+smoltcp = ["ethernet", "dep:smoltcp"]
+# `embedded_graphics_core::DrawTarget` for the framebuffer.
+embedded-graphics = ["dep:embedded-graphics-core"]
+# `embedded_sdmmc::BlockDevice` for SD cards / eMMC.
+embedded-sdmmc = ["dep:embedded-sdmmc"]
+# Embassy, polled: the `embassy-time` driver on the generic timer.
+embassy-time = ["dep:embassy-time-driver", "dep:embassy-time-queue-utils"]
+# An `embassy-executor` for any core (one per core) that sleeps in WFE
+# between events and also runs the timer queue.
+embassy-executor = ["embassy-time", "dep:embassy-executor"]
+# `embassy_net_driver::Driver` for the GENET.
+embassy-net = ["ethernet", "dep:embassy-net-driver"]
+# `embedded-hal-async` (GPIO wait, delay, I2C, SPI) and `embedded-io-async`
+# (PL011 UART, mini UART) implementations. Polled by default; GPIO and the
+# PL011 can wake their tasks from interrupts instead (`gpio::async_irq`,
+# `uart::async_irq`).
+async = ["dep:embedded-hal-async", "dep:embedded-io-async"]
+# `defmt::Format` for errors and configuration types.
+defmt = ["dep:defmt", "fugit/defmt"]
+
+[dependencies]
+critical-section = "1.2"
+embedded-hal = "1.0"
+embedded-hal-nb = "1.0"
+embedded-io = "0.7"
+fugit = "0.3"
+nb = "1.1"
+rand_core = "0.6"
+
+defmt = { version = "0.3", optional = true }
+embassy-executor = { version = "0.10", optional = true }
+embassy-net-driver = { version = "0.2", optional = true }
+embassy-time-driver = { version = "0.2", optional = true }
+embassy-usb-driver = { version = "0.2", optional = true }
+embassy-time-queue-utils = { version = "0.3", optional = true }
+embedded-graphics-core = { version = "0.4", optional = true }
+embedded-hal-async = { version = "1.0", optional = true }
+embedded-io-async = { version = "0.7", optional = true }
+embedded-sdmmc = { version = "0.10", default-features = false, optional = true }
+smoltcp = { version = "0.14", default-features = false, features = ["medium-ethernet", "proto-ipv4", "socket-icmp"], optional = true }
+usb-device = { version = "0.3", optional = true }
+
+[dev-dependencies]
+embassy-executor = "0.10"
+embassy-net = { version = "0.9", features = ["proto-ipv4", "tcp", "medium-ethernet", "auto-icmp-echo-reply"] }
+embassy-time = "0.5"
+embassy-usb = { version = "0.6", default-features = false }
+static_cell = "2"
+panic-halt = "1.0"
+usbd-serial = "0.2"
+# Two CDC functions (usb_serial_dual) need a configuration descriptor above
+# usb-device's default 128-byte control buffer.
+usb-device = { version = "0.3", features = ["control-buffer-256"] }
+smoltcp = { version = "0.14", default-features = false, features = ["medium-ethernet", "proto-ipv4", "socket-icmp", "auto-icmp-echo-reply"] }
+
+# Host unit tests (`just test`) need a critical-section implementation.
+[target.'cfg(not(target_os = "none"))'.dev-dependencies]
+critical-section = { version = "1.2", features = ["std"] }
+
+[workspace]
+
+[profile.dev]
+opt-level = 1
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+debug = true
+
+# Examples live in subdirectories, so each one is listed here.
+# ---- examples/gpio/: GPIO, clocks and PWM
+
+[[example]]
+name = "blinky"
+path = "examples/gpio/blinky.rs"
+
+[[example]]
+name = "gpio_interrupt"
+path = "examples/gpio/gpio_interrupt.rs"
+
+# ---- examples/serial/: UARTs
+
+[[example]]
+name = "uart_echo"
+path = "examples/serial/uart_echo.rs"
+
+# ---- examples/system/: interrupts, cores, watchdog, firmware and board info
+
+[[example]]
+name = "interrupts"
+path = "examples/system/interrupts.rs"
+
+[[example]]
+name = "legacy_irq"
+path = "examples/system/legacy_irq.rs"
+
+[[example]]
+name = "multicore"
+path = "examples/system/multicore.rs"
+
+[[example]]
+name = "watchdog"
+path = "examples/system/watchdog.rs"
+
+[[example]]
+name = "pmu_bench"
+path = "examples/system/pmu_bench.rs"
+
+# ---- examples/async/: Embassy executor and async drivers
+
+[[example]]
+name = "embassy_async"
+path = "examples/async/embassy_async.rs"
+required-features = ["embassy-executor", "async"]
+
+[[example]]
+name = "power_governor"
+path = "examples/async/power_governor.rs"
+required-features = ["embassy-executor"]
