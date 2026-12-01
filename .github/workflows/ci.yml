@@ -1,0 +1,143 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  # No global RUSTFLAGS: it would replace the `-Tlink.x` from
+  # .cargo/config.toml. Warnings fail the clippy and docs jobs instead.
+  # Keep in sync with `features` in the justfile.
+  FEATURES: usb,usb-host,xhci,smoltcp,embassy-executor,embassy-net,embedded-graphics,embedded-sdmmc,async,embassy-usb,defmt
+
+jobs:
+  fmt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - run: cargo fmt --all --check
+
+  clippy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-unknown-none
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy --examples --features "$FEATURES" -- -D warnings
+      - name: clippy (single-core critical section)
+        run: cargo clippy --lib --no-default-features --features rt,critical-section-single-core -- -D warnings
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-unknown-none
+          components: llvm-tools
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release --examples --features "$FEATURES"
+      - name: raw images
+        run: |
+          objcopy=$(find "$(rustc --print sysroot)" -name llvm-objcopy -type f | head -n1)
+          mkdir -p images
+          for name in $(cargo metadata --no-deps --format-version 1 \
+              | jq -r '.packages[0].targets[] | select(.kind[] == "example") | .name'); do
+            "$objcopy" -O binary "target/aarch64-unknown-none/release/examples/$name" "images/$name.img"
+          done
+          ls -l images
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kernel-images
+          path: images/
+          retention-days: 14
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: unit tests (host)
+        run: cargo test --lib --target x86_64-unknown-linux-gnu --no-default-features --features "$FEATURES"
+      - name: doctests (host)
+        run: cargo test --doc --target x86_64-unknown-linux-gnu --no-default-features --features "$FEATURES"
+
+  docs:
+    runs-on: ubuntu-latest
+    env:
+      RUSTDOCFLAGS: -D warnings
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-unknown-none
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo doc --no-deps --features "$FEATURES"
+
+  docs-rs:
+    runs-on: ubuntu-latest
+    env:
+      RUSTDOCFLAGS: --cfg docsrs -D warnings
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@nightly
+        with:
+          targets: aarch64-unknown-none
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo +nightly doc --no-deps --features "$FEATURES"
+
+  features:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-unknown-none
+      - uses: taiki-e/install-action@cargo-hack
+      - uses: Swatinem/rust-cache@v2
+      - name: each feature on its own
+        run: >
+          cargo hack check --lib --each-feature --no-dev-deps
+          --exclude-features critical-section-single-core
+          --features rt,critical-section-impl
+      - name: docs for each feature on its own
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: >
+          cargo hack doc --no-deps --each-feature --no-dev-deps
+          --exclude-features critical-section-single-core
+          --features rt,critical-section-impl
+
+  msrv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: msrv
+        run: echo "version=$(sed -n 's/^rust-version = \"\(.*\)\"/\1/p' Cargo.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.msrv.outputs.version }}
+          targets: aarch64-unknown-none
+      - uses: Swatinem/rust-cache@v2
+      # +toolchain: rust-toolchain.toml would select stable otherwise.
+      - run: cargo +${{ steps.msrv.outputs.version }} build --lib --features "$FEATURES"
+
+  deny:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: EmbarkStudios/cargo-deny-action@v2
