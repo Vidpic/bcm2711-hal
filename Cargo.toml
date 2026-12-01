@@ -140,6 +140,10 @@ name = "gpio_interrupt"
 path = "examples/gpio/gpio_interrupt.rs"
 
 [[example]]
+name = "firmware_gpio"
+path = "examples/gpio/firmware_gpio.rs"
+
+[[example]]
 name = "gpclk"
 path = "examples/gpio/gpclk.rs"
 
@@ -206,6 +210,34 @@ path = "examples/system/multicore.rs"
 [[example]]
 name = "watchdog"
 path = "examples/system/watchdog.rs"
+
+[[example]]
+name = "watchdog_reset"
+path = "examples/system/watchdog_reset.rs"
+
+[[example]]
+name = "reboot"
+path = "examples/system/reboot.rs"
+
+[[example]]
+name = "rng"
+path = "examples/system/rng.rs"
+
+[[example]]
+name = "temperature"
+path = "examples/system/temperature.rs"
+
+[[example]]
+name = "board_info"
+path = "examples/system/board_info.rs"
+
+[[example]]
+name = "otp_dump"
+path = "examples/system/otp_dump.rs"
+
+[[example]]
+name = "eeprom_info"
+path = "examples/system/eeprom_info.rs"
 
 [[example]]
 name = "pmu_bench"

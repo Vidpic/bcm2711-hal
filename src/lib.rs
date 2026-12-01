@@ -61,16 +61,23 @@
 //! | [`time`] | `core::time` `Instant`, sleeps and delay on the generic timer, idle hook |
 //! | [`arm_timer`] | SP804-style ARM timer |
 //! | [`watchdog`] | PM watchdog, reset, reset reason |
+//! | [`rng`] | RNG200 hardware random number generator |
 //! | [`interrupt`] | GIC-400, interrupt handlers |
 //! | [`arm_local`] | core mailboxes, local timer |
 //! | [`mailbox`] | VideoCore property interface (board info, clocks, power, temperature) |
+//! | [`otp`] | OTP rows (read-only, direct) |
 //! | [`multicore`] | starting cores 1-3, reusing them, an executor per core |
 //! | [`cache`] | data cache maintenance |
+//! | [`firmware_gpio`] | firmware-owned expander GPIOs |
+//! | [`avs`] | SoC temperature sensor |
 //! | [`bsc_slave`] | I2C / SPI slave |
 //! | [`smi`] | secondary memory interface (parallel bus) |
 //! | [`legacy_irq`] | ARMC legacy interrupt controller |
 //! | [`pmu`] | CPU performance counters |
 //! | [`power`] | low-power waits (WFE, event stream), CPU load, ARM clock, frequency governor |
+//! | [`system`] | reboot, reboot into a partition, tryboot, power off |
+//! | [`update`] | A/B OS updates (`autoboot.txt`, tryboot), bootloader update files, SHA-256 |
+//! | [`eeprom`] | bootloader SPI EEPROM, read-only (JEDEC ID, config, version) |
 //! | `embassy` | `embassy-time` driver, an executor per core that sleeps in WFE, `embassy-time` / `embassy-executor` features |
 //! | `asynch` | helpers of the `embedded-hal-async` / `embedded-io-async` drivers (GPIO, UART, mini UART, I2C, SPI, delay), `async` feature |
 //!
@@ -94,26 +101,33 @@ pub mod asynch;
 // `aux` is a reserved file name on Windows, so the files live elsewhere.
 #[path = "auxiliary/mod.rs"]
 pub mod aux;
+pub mod avs;
 pub mod bsc_slave;
 pub mod cache;
 pub mod clocks;
 pub mod dma;
+pub mod eeprom;
+pub mod firmware_gpio;
 pub mod gpio;
 pub mod i2c;
 pub mod interrupt;
 pub mod legacy_irq;
 pub mod mailbox;
+pub mod otp;
 pub mod pac;
 pub mod pcm;
 pub mod pmu;
 pub mod power;
 pub mod pwm;
+pub mod rng;
 pub mod smi;
 pub mod spi;
+pub mod system;
 pub mod time;
 pub mod timer;
 pub mod typelevel;
 pub mod uart;
+pub mod update;
 pub mod watchdog;
 
 #[cfg(feature = "rt")]
