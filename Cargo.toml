@@ -336,3 +336,17 @@ required-features = ["smoltcp"]
 name = "embassy_net"
 path = "examples/net/embassy_net.rs"
 required-features = ["embassy-executor", "embassy-net"]
+
+# ---- examples/diagnostics/: hardware self-tests and register probes
+
+[[example]]
+name = "hw_selftest"
+path = "examples/diagnostics/hw_selftest.rs"
+
+[[example]]
+name = "jumper_test"
+path = "examples/diagnostics/jumper_test.rs"
+
+[[example]]
+name = "reg_probe"
+path = "examples/diagnostics/reg_probe.rs"
