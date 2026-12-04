@@ -197,7 +197,7 @@ pub enum Error {
     Mdio,
 }
 
-/// Negotiated link parameters.
+/// Negotiated link parameters; shown as `1000 Mbit/s full duplex`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub struct Link {
@@ -205,6 +205,13 @@ pub struct Link {
     pub mbps: u32,
     /// Full duplex.
     pub full_duplex: bool,
+}
+
+impl core::fmt::Display for Link {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        let duplex = if self.full_duplex { "full" } else { "half" };
+        write!(f, "{} Mbit/s {duplex} duplex", self.mbps)
+    }
 }
 
 struct RxRing {
@@ -524,6 +531,19 @@ impl Genet {
             }
         };
         Ok(Some(link))
+    }
+
+    /// Waits up to `timeout` for the link to come up ([`Self::poll_link`]
+    /// every 50 ms); returns it, or `None` if it stayed down.
+    pub fn wait_link(&mut self, timeout: Duration) -> Option<Link> {
+        let start = Instant::now();
+        loop {
+            let link = self.poll_link();
+            if link.is_some() || start.elapsed() >= timeout {
+                return link;
+            }
+            sleep(Duration::from_millis(50));
+        }
     }
 
     /// Checks the link every 500 ms and reprograms the MAC when it changes.
