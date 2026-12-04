@@ -84,13 +84,44 @@ pub fn board_serial() -> Result<u64, Error> {
     Ok(((r[1] as u64) << 32) | r[0] as u64)
 }
 
-/// Ethernet MAC address from OTP.
-pub fn board_mac() -> Result<[u8; 6], Error> {
+/// A MAC address, shown as `aa:bb:cc:dd:ee:ff`.
+///
+/// ```
+/// use bcm2711_hal::mailbox::MacAddr;
+///
+/// let mac = MacAddr([0xdc, 0xa6, 0x32, 0x01, 0x02, 0x03]);
+/// assert_eq!(mac.to_string(), "dc:a6:32:01:02:03");
+/// ```
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "defmt", derive(defmt::Format))]
+pub struct MacAddr(pub [u8; 6]);
+
+impl core::fmt::Display for MacAddr {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        let [a, b, c, d, e, g] = self.0;
+        write!(f, "{a:02x}:{b:02x}:{c:02x}:{d:02x}:{e:02x}:{g:02x}")
+    }
+}
+
+impl From<[u8; 6]> for MacAddr {
+    fn from(bytes: [u8; 6]) -> Self {
+        Self(bytes)
+    }
+}
+
+impl From<MacAddr> for [u8; 6] {
+    fn from(mac: MacAddr) -> Self {
+        mac.0
+    }
+}
+
+/// The board's Ethernet MAC address, from OTP.
+pub fn board_mac() -> Result<MacAddr, Error> {
     let mut r = [0u32; 2];
     call(tag::BOARD_MAC, &[], &mut r)?;
     let a = r[0].to_le_bytes();
     let b = r[1].to_le_bytes();
-    Ok([a[0], a[1], a[2], a[3], b[0], b[1]])
+    Ok(MacAddr([a[0], a[1], a[2], a[3], b[0], b[1]]))
 }
 
 /// ARM memory below the VideoCore carve-out, as (base, size).

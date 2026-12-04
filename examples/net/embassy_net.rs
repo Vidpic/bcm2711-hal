@@ -11,7 +11,7 @@
 #![no_main]
 
 use bcm2711_hal::embassy::Executor;
-use bcm2711_hal::ethernet::{DMA_BYTES, Genet};
+use bcm2711_hal::ethernet::{DMA_BYTES, Genet, MacAddr};
 use bcm2711_hal::fugit::RateExtU32;
 use bcm2711_hal::gpio::{Function, raw as gpio};
 use bcm2711_hal::pac::UART0;
@@ -112,7 +112,7 @@ fn main() -> ! {
     let uart = Uart::new(p.UART0, (NoPin, NoPin), UartConfig::default(), 48.MHz()).unwrap();
     critical_section::with(|cs| *LOG.borrow_ref_mut(cs) = Some(uart));
 
-    let mac = mailbox::board_mac().unwrap_or([0x02, 0, 0, 0, 0, 1]);
+    let mac = mailbox::board_mac().unwrap_or(MacAddr([0x02, 0, 0, 0, 0, 1]));
     let (dma, dma_len) = rt::dma_region();
     assert!(dma_len >= DMA_BYTES);
     // SAFETY: the .dma section is non-cacheable and used only by GENET here.
@@ -125,7 +125,7 @@ fn main() -> ! {
             }
         }
     };
-    log!("MAC {mac:02x?}");
+    log!("MAC {mac}");
 
     let config = Config::ipv4_static(StaticConfigV4 {
         address: Ipv4Cidr::new(ADDRESS, PREFIX),

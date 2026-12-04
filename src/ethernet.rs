@@ -33,6 +33,8 @@ use crate::pac::{self, Mmio, Peripheral};
 use crate::time::{Instant, sleep};
 use core::time::Duration;
 
+pub use crate::mailbox::MacAddr;
+
 // --- System, RGMII and buffer registers ---
 const SYS_REV_CTRL: usize = 0x0000;
 const SYS_PORT_CTRL: usize = 0x0004;
@@ -335,9 +337,10 @@ fn barrier() {
 }
 
 impl Genet {
-    /// Resets the MAC, programs `mac`, sets up both DMA rings in `dma`
-    /// ([`DMA_BYTES`] of non-cacheable memory, also the bus address) and
-    /// starts PHY autonegotiation. The link comes up later, see
+    /// Resets the MAC, programs `mac` (e.g. from
+    /// [`mailbox::board_mac`](crate::mailbox::board_mac)), sets up both DMA
+    /// rings in `dma` ([`DMA_BYTES`] of non-cacheable memory, also the bus
+    /// address) and starts PHY autonegotiation. The link comes up later, see
     /// [`Self::poll_link`].
     ///
     /// # Safety
@@ -345,7 +348,8 @@ impl Genet {
     /// non-cacheable (e.g. the `.dma` section, see `rt::dma_region()`),
     /// lies below 4 GiB, and is used for nothing else while the driver
     /// lives.
-    pub unsafe fn new(_genet: pac::GENET, mac: [u8; 6], dma: *mut u8) -> Result<Self, Error> {
+    pub unsafe fn new(_genet: pac::GENET, mac: MacAddr, dma: *mut u8) -> Result<Self, Error> {
+        let mac = mac.0;
         let regs = pac::GENET::regs();
 
         let rev = regs.read(SYS_REV_CTRL);

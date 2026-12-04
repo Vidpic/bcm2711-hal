@@ -7,7 +7,7 @@
 #![no_std]
 #![no_main]
 
-use bcm2711_hal::ethernet::{DMA_BYTES, Genet};
+use bcm2711_hal::ethernet::{DMA_BYTES, Genet, MacAddr};
 use bcm2711_hal::fugit::RateExtU32;
 use bcm2711_hal::uart::{Uart, UartConfig};
 use bcm2711_hal::{self as hal, arch_timer, entry, mailbox, pac, rt};
@@ -32,7 +32,7 @@ fn main() -> ! {
     let uart_pins = (pins.gpio14.into_alt0(), pins.gpio15.into_alt0());
     let mut uart = Uart::new(p.UART0, uart_pins, UartConfig::default(), 48.MHz()).unwrap();
 
-    let mac = mailbox::board_mac().unwrap_or([0x02, 0, 0, 0, 0, 1]);
+    let mac = mailbox::board_mac().unwrap_or(MacAddr([0x02, 0, 0, 0, 0, 1]));
     let (dma, dma_len) = rt::dma_region();
     assert!(dma_len >= DMA_BYTES);
     // SAFETY: the .dma section is non-cacheable and used only by GENET here.
@@ -45,7 +45,7 @@ fn main() -> ! {
             }
         }
     };
-    writeln!(uart, "MAC {:02x?}, waiting for link", mac).unwrap();
+    writeln!(uart, "MAC {mac}, waiting for link").unwrap();
     let link = loop {
         if let Some(link) = eth.poll_link() {
             break link;
@@ -58,7 +58,7 @@ fn main() -> ! {
     )
     .unwrap();
 
-    let config = Config::new(EthernetAddress(mac).into());
+    let config = Config::new(EthernetAddress(mac.0).into());
     let mut iface = Interface::new(config, &mut eth, now());
     iface.update_ip_addrs(|addrs| {
         addrs.push(IpCidr::new(ADDRESS.into(), PREFIX)).unwrap();

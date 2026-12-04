@@ -333,7 +333,7 @@ fn main() -> ! {
     }
     let mac = mailbox::board_mac();
     match mac {
-        Ok(m) => pass!(o, "mbox.mac", "{m:02x?}"),
+        Ok(m) => pass!(o, "mbox.mac", "{m}"),
         Err(e) => fail!(o, "mbox.mac", "{e:?}"),
     }
     match (mailbox::arm_memory(), mailbox::vc_memory()) {
@@ -1101,7 +1101,7 @@ fn main() -> ! {
     // --- Ethernet ------------------------------------------------------------
     #[cfg(feature = "ethernet")]
     {
-        let mac = mac.unwrap_or([0x02, 0, 0, 0, 0, 1]);
+        let mac = mac.unwrap_or(mailbox::MacAddr([0x02, 0, 0, 0, 0, 1]));
         let (dma, len) = rt::dma_region();
         if len >= hal::ethernet::DMA_BYTES {
             // SAFETY: the .dma section is used by nothing else here.
