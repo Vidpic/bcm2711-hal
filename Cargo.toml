@@ -86,6 +86,8 @@ embedded-io = "0.7"
 fugit = "0.3"
 nb = "1.1"
 rand_core = "0.6"
+# SHA-256 of `update` (bootloader update files, image checks).
+sha2 = { version = "0.10", default-features = false }
 
 defmt = { version = "0.3", optional = true }
 embassy-executor = { version = "0.10", optional = true }
