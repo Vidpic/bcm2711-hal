@@ -30,6 +30,10 @@
 //!    If not, it simply reboots (or crashes / is reset by the watchdog): the
 //!    tryboot flag is gone, so the old slot boots again.
 //!
+//! With a single boot partition, [`slots`] keeps the two images as files
+//! on it instead and switches with a `[tryboot]` section that `config.txt`
+//! includes.
+//!
 //! # Bootloader update
 //!
 //! Put three files in the root of the FAT boot partition and reboot
@@ -52,6 +56,8 @@
 
 use core::fmt::Write as _;
 use sha2::Digest as _;
+
+pub mod slots;
 
 // ---------------------------------------------------------------------------
 // SHA-256

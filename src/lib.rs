@@ -80,7 +80,7 @@
 //! | [`pmu`] | CPU performance counters |
 //! | [`power`] | low-power waits (WFE, event stream), CPU load, ARM clock, frequency governor |
 //! | [`system`] | reboot, reboot into a partition, tryboot, power off |
-//! | [`update`] | A/B OS updates (`autoboot.txt`, tryboot), bootloader update files, SHA-256 |
+//! | [`update`] | A/B OS updates (`autoboot.txt` or kernel slot files, tryboot), bootloader update files, SHA-256 |
 //! | [`eeprom`] | bootloader SPI EEPROM, read-only (JEDEC ID, config, version) |
 //! | `usb` | USB 2.0 device (DWC2), `usb` feature |
 //! | `usb_host` | USB 2.0 host on the DWC2 (one device, polled or interrupt-driven), `usb-host` feature |
