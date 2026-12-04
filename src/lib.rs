@@ -69,6 +69,7 @@
 //! | [`multicore`] | starting cores 1-3, reusing them, an executor per core |
 //! | [`cache`] | data cache maintenance |
 //! | [`sdhci`] | SD cards / eMMC (EMMC2, Arasan EMMC) |
+//! | [`fat`] | sectors of a file on the FAT boot partition, read-only, for in-place writes |
 //! | [`pcie`] | PCIe root complex, enumeration, VL805 |
 //! | [`framebuffer`] | firmware framebuffer, text console |
 //! | [`firmware_gpio`] | firmware-owned expander GPIOs |
@@ -114,6 +115,7 @@ pub mod cache;
 pub mod clocks;
 pub mod dma;
 pub mod eeprom;
+pub mod fat;
 pub mod firmware_gpio;
 pub mod framebuffer;
 pub mod gpio;
