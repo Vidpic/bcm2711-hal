@@ -19,6 +19,7 @@ Default: `rt`, `critical-section-impl`.
 | `async` | `embedded-hal-async` (GPIO wait, delay, I2C, SPI) and `embedded-io-async` (PL011, mini UART); interrupt-driven variants in `*::async_irq` | |
 | `embedded-graphics` | `DrawTarget` for the framebuffer | |
 | `embedded-sdmmc` | `BlockDevice` for SD cards / eMMC | |
+| `heap` | a `#[global_allocator]` on the `rt` heap region (`linked_list_allocator`, first fit); use `alloc` as usual. Needs `rt` | |
 | `defmt` | `defmt::Format` for errors and configuration types; link `defmt.x` as defmt requires (without it `link.x` stops with "_start is not at 0x80000") | |
 
 `xhci` and `usb-host` are untested on hardware so far.

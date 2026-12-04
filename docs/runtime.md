@@ -18,9 +18,9 @@ with IRQs masked.
 | 4 - 8 GiB | normal write-back on 8 GiB boards, unmapped otherwise |
 
 `link.x` reserves four stacks (`__stack_size`, default 256 KiB each), a
-heap region for an allocator of your choice (`rt::heap_region()`,
-`__heap_size`, default 16 MiB) and the non-cacheable `.dma` section
-(`__dma_size`, default 2 MiB). To change them, assign them in a linker
+heap region (`rt::heap_region()`, `__heap_size`, default 16 MiB) for
+the allocator of the `heap` feature or one of your choice, and the
+non-cacheable `.dma` section (`__dma_size`, default 2 MiB). To change them, assign them in a linker
 script of your own passed before `link.x`, e.g. `sizes.x` containing
 `__heap_size = 64M;` and `-C link-arg=-Tsizes.x -C link-arg=-Tlink.x`
 (`--defsym` does not work: lld applies it after the section layout).

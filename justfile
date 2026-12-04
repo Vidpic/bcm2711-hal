@@ -13,7 +13,7 @@ profile := env("PROFILE", "release")
 profile_dir := if profile == "dev" { "debug" } else { profile }
 
 # Every optional feature that combines with the defaults. CI builds this set.
-features := "usb,usb-host,xhci,smoltcp,embassy-executor,embassy-net,embedded-graphics,embedded-sdmmc,async,embassy-usb,defmt"
+features := "usb,usb-host,xhci,smoltcp,embassy-executor,embassy-net,embedded-graphics,embedded-sdmmc,async,embassy-usb,defmt,heap"
 
 firmware_dir := env("FIRMWARE", "build/firmware")
 firmware_url := env("FIRMWARE_URL", "https://github.com/raspberrypi/firmware/raw/master/boot")

@@ -282,7 +282,8 @@ pub fn boot_reset_config() -> crate::watchdog::ResetConfig {
 }
 
 /// The heap region from `link.x` (`__heap_size`), as (start, length). The
-/// runtime does not set up an allocator; pass this to one.
+/// runtime does not set up an allocator; pass this to one, or enable the
+/// `heap` feature (the `heap` module), which does.
 pub fn heap_region() -> (*mut u8, usize) {
     let start = &raw const __heap_start as usize;
     let end = &raw const __heap_end as usize;

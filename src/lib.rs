@@ -142,6 +142,10 @@ pub mod uart;
 pub mod update;
 pub mod watchdog;
 
+#[cfg(all(feature = "heap", feature = "rt", target_arch = "aarch64"))]
+pub mod heap;
+#[cfg(all(feature = "heap", not(feature = "rt"), target_arch = "aarch64"))]
+compile_error!("feature `heap` needs `rt`, which provides the heap region");
 #[cfg(feature = "rt")]
 pub mod multicore;
 #[cfg(feature = "rt")]
