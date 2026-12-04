@@ -1440,7 +1440,7 @@ fn main() -> ! {
         "\nbcm2711-hal jumper_test {}",
         env!("CARGO_PKG_VERSION")
     );
-    let core = clocks::measured_core_clock().map_or(500_000_000, |c| c.raw());
+    let core = clocks::core_clock().map_or(500_000_000, |c| c.raw());
     let mut cm = ClockManager::new(p.CM);
 
     interrupt::init();

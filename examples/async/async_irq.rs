@@ -114,7 +114,7 @@ async fn run() {
         info: 0,
     };
     let _ = writeln!(r.out, "\r\nasync_irq: interrupt-driven I2C, SPI, DMA\r");
-    let core = clocks::measured_core_clock().unwrap_or(500.MHz());
+    let core = clocks::core_clock().unwrap();
 
     // --- I2C ---
     let mut bus = I2c::new(

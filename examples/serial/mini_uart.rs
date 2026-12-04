@@ -18,7 +18,7 @@ fn main() -> ! {
     let p = pac::Peripherals::take().unwrap();
     let pins = hal::gpio::Pins::new(p.GPIO);
     let aux = Aux::new(p.AUX);
-    let core = hal::clocks::measured_core_clock().map_or(500_000_000, |c| c.raw());
+    let core = hal::clocks::core_clock().unwrap().raw();
 
     let pins = (pins.gpio14.into_alt5(), pins.gpio15.into_alt5());
     let mut uart =

@@ -22,7 +22,7 @@ fn main() -> ! {
     let uart_pins = (pins.gpio14.into_alt0(), pins.gpio15.into_alt0());
     let mut uart = Uart::new(p.UART0, uart_pins, UartConfig::default(), 48.MHz()).unwrap();
 
-    let core = hal::clocks::measured_core_clock().map_or(500_000_000, |c| c.raw());
+    let core = hal::clocks::core_clock().unwrap().raw();
     let mut ee = eeprom::open(
         p.SPI0,
         pins.gpio40,

@@ -20,7 +20,7 @@ fn main() -> ! {
     let uart_pins = (pins.gpio14.into_alt0(), pins.gpio15.into_alt0());
     let mut uart = Uart::new(p.UART0, uart_pins, UartConfig::default(), 48.MHz()).unwrap();
 
-    let core_clock = hal::clocks::measured_core_clock().map_or(500_000_000, |c| c.raw());
+    let core_clock = hal::clocks::core_clock().unwrap().raw();
     writeln!(
         uart,
         "\ncore clock {core_clock} Hz (measured), scanning I2C1"

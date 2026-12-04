@@ -21,7 +21,7 @@ fn main() -> ! {
     let mut uart = Uart::new(p.UART0, uart_pins, UartConfig::default(), 48.MHz()).unwrap();
 
     let aux = Aux::new(p.AUX);
-    let core = hal::clocks::measured_core_clock().map_or(500_000_000, |c| c.raw());
+    let core = hal::clocks::core_clock().unwrap().raw();
     let spi_pins = (
         pins.gpio21.into_alt4(),
         pins.gpio20.into_alt4(),

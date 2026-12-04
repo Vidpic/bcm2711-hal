@@ -170,10 +170,9 @@ fn main() -> ! {
         )
         .ok();
     }
-    let cm = clocks::ClockManager::new(p.CM);
     // Every running clock generator (read only).
     for &c in CmClock::ALL {
-        if let Some(rate) = cm.cm_clock_rate(c) {
+        if let Some(rate) = clocks::measured_rate(c) {
             let info = c.info();
             writeln!(
                 u,

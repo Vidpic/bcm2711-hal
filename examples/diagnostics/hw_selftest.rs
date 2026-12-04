@@ -371,7 +371,7 @@ fn main() -> ! {
 
     // --- Bootloader EEPROM (read only) -------------------------------------
     {
-        let core = clocks::measured_core_clock().map_or(500_000_000, |c| c.raw());
+        let core = clocks::core_clock().map_or(500_000_000, |c| c.raw());
         let mut ee = eeprom::open(
             p.SPI0,
             pins.gpio40,
@@ -467,7 +467,7 @@ fn main() -> ! {
     }
     let mut cm = ClockManager::new(p.CM);
     for &c in CmClock::ALL {
-        if let Some(r) = cm.cm_clock_rate(c) {
+        if let Some(r) = clocks::measured_rate(c) {
             info!(o, "clk.cm", "{:10} {:9.3} MHz", c.info().name, mhz(r.raw()));
         }
     }
@@ -477,7 +477,7 @@ fn main() -> ! {
         (CmClock::Emmc2, Clock::Emmc2),
         (CmClock::Emmc, Clock::Emmc),
     ] {
-        let ours = cm.cm_clock_rate(c).map(|h| h.raw());
+        let ours = clocks::measured_rate(c).map(|h| h.raw());
         match (ours, mailbox::clock_rate(fw)) {
             (Some(a), Ok(b)) if b > 0 => check!(
                 o,
@@ -965,7 +965,7 @@ fn main() -> ! {
 
         // --- I2C0 on GPIO44/45 (IO board: RTC 0x51, fan controller 0x2f) ---------
         {
-            let core = clocks::measured_core_clock().map_or(500_000_000, |c| c.raw());
+            let core = clocks::core_clock().map_or(500_000_000, |c| c.raw());
             let sda = pins.gpio44.into_pull_up_input().into_alt1();
             let scl = pins.gpio45.into_pull_up_input().into_alt1();
             let mut i2c = hal::i2c::I2c::new(p.I2C0, (sda, scl), 100.kHz(), core.Hz());

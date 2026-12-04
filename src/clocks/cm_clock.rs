@@ -182,25 +182,49 @@ pub const fn cm_clock_rate(parent_hz: u32, div: u32, int_bits: u32, frac_bits: u
     Some((((parent_hz as u64) << frac_bits) / d as u64) as u32)
 }
 
-/// The VPU core clock as it runs now, read from the clock manager (CM_VPU
-/// and the PLL registers): the clock the I2C (BSC), SPI, mini UART and AUX
-/// SPI dividers divide. Pass it to their constructors.
+/// The VPU core clock as it runs now: the clock the I2C (BSC), SPI, mini
+/// UART and AUX SPI dividers divide. Pass it to their constructors.
 ///
-/// Prefer it over [`firmware::core_clock`]: the firmware reports the rate
-/// it was configured for, also while it throttles the core. During an
-/// under-voltage boot this can read 200 MHz while the mailbox reports
-/// 500 MHz, so a bus set up with the mailbox value runs 2.5 times too
-/// slow. A rate read here is still only valid until the next throttling
-/// event; check `mailbox::throttled()` if timing matters. `None` if the
-/// clock is off or its source unknown. Read only, needs no
-/// [`ClockManager`].
+/// Read from the clock manager (CM_VPU and the PLL registers,
+/// [`measured_rate`]). If that cannot tell, the firmware's measurement
+/// (`mailbox::clock_rate_measured`), and as a last resort the rate the
+/// firmware was configured for (`mailbox::clock_rate`). The configured
+/// rate stays the same while the firmware throttles the core: during an
+/// under-voltage boot it can say 500 MHz while the core runs at 200 MHz,
+/// and a bus set up with it runs 2.5 times too slow.
+///
+/// Any rate is valid only until the next throttling event; check
+/// `mailbox::throttled()` if timing matters. Fails only if the clock
+/// manager cannot tell and the mailbox fails too.
+///
+/// ```no_run
+/// let core = bcm2711_hal::clocks::core_clock().unwrap();
+/// ```
+pub fn core_clock() -> Result<HertzU32, crate::mailbox::Error> {
+    use crate::mailbox::{self, Clock};
+    if let Some(hz) = measured_rate(CmClock::Vpu) {
+        return Ok(hz);
+    }
+    // The firmware answers 0 for a clock it does not measure.
+    match mailbox::clock_rate_measured(Clock::Core) {
+        Ok(hz) if hz != 0 => Ok(HertzU32::from_raw(hz)),
+        _ => mailbox::clock_rate(Clock::Core).map(HertzU32::from_raw),
+    }
+}
+
+/// The VPU core clock from the clock manager only, `None` if it cannot
+/// tell.
+#[deprecated(
+    since = "0.2.0",
+    note = "use `core_clock`, or `measured_rate(CmClock::Vpu)`"
+)]
 pub fn measured_core_clock() -> Option<HertzU32> {
     measured_rate(CmClock::Vpu)
 }
 
 /// Rate of any clock generator from its CTL/DIV registers and the PLL
-/// readings, like [`ClockManager::cm_clock_rate`] but without owning the
-/// clock manager. `None` if it is off or its source unknown. Read only.
+/// readings. `None` if it is off or its source unknown. Read only, needs
+/// no [`ClockManager`].
 pub fn measured_rate(clock: CmClock) -> Option<HertzU32> {
     let regs = pac::CM::regs();
     let info = clock.info();

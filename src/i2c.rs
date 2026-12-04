@@ -215,7 +215,7 @@ pub struct I2c<D: I2cDevice, P> {
 impl<D: I2cDevice, SDA: SdaPin<D>, SCL: SclPin<D>> I2c<D, (SDA, SCL)> {
     /// Configures `device` for `frequency` (standard 100 kHz, fast 400 kHz,
     /// fast-mode plus 1 MHz), given the core clock that feeds it
-    /// ([`clocks::measured_core_clock`](crate::clocks::measured_core_clock),
+    /// ([`clocks::core_clock`](crate::clocks::core_clock),
     /// 500 MHz with the provided config.txt unless the firmware throttles).
     /// Uses the same SCL divider and data delays as Linux' `i2c-bcm2835`.
     pub fn new(device: D, pins: (SDA, SCL), frequency: HertzU32, core_clock: HertzU32) -> Self {

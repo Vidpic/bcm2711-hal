@@ -8,7 +8,7 @@
 //! let p = Peripherals::take().unwrap();
 //! let pins = Pins::new(p.GPIO);
 //! let aux = Aux::new(p.AUX);
-//! let core = bcm2711_hal::clocks::measured_core_clock().unwrap();
+//! let core = bcm2711_hal::clocks::core_clock().unwrap();
 //! let pins = (pins.gpio14.into_alt5(), pins.gpio15.into_alt5());
 //! let mut uart = MiniUart::new(aux.mini_uart, pins, MiniUartConfig::default(), core).unwrap();
 //! writeln!(uart, "hello").unwrap();
@@ -18,7 +18,7 @@
 //! the firmware scales the core clock. `boot/config.txt` fixes it
 //! (`core_freq=500`, `core_freq_min=500`), but under-voltage throttling
 //! still lowers it; pass the value from
-//! [`clocks::measured_core_clock`](crate::clocks::measured_core_clock),
+//! [`clocks::core_clock`](crate::clocks::core_clock),
 //! not `mailbox::clock_rate(Clock::Core)` (the configured rate).
 //!
 //! The three auxiliaries share one enable register (AUX_ENABLES), updated

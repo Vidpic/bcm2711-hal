@@ -5,24 +5,32 @@ fn rate(c: Clock) -> Result<HertzU32, Error> {
     mailbox::clock_rate(c).map(HertzU32::from_raw)
 }
 
-/// VPU core clock: feeds I2C (BSC), SPI, the mini UART and AUX SPI.
-/// The configured rate: under throttling the real clock is lower, use
-/// [`super::measured_core_clock`] for bus dividers.
+/// The configured VPU core clock; too high while the firmware throttles.
+#[deprecated(
+    since = "0.2.0",
+    note = "use `clocks::core_clock` for bus dividers, or `mailbox::clock_rate(Clock::Core)`"
+)]
 pub fn core_clock() -> Result<HertzU32, Error> {
     rate(Clock::Core)
 }
 
 /// ARM CPU clock.
+#[deprecated(
+    since = "0.2.0",
+    note = "use `mailbox::clock_rate(Clock::Arm)` or `power`"
+)]
 pub fn arm_clock() -> Result<HertzU32, Error> {
     rate(Clock::Arm)
 }
 
 /// PL011 reference clock (48 MHz with `init_uart_clock=48000000`).
+#[deprecated(since = "0.2.0", note = "use `mailbox::clock_rate(Clock::Uart)`")]
 pub fn uart_clock() -> Result<HertzU32, Error> {
     rate(Clock::Uart)
 }
 
 /// EMMC2 (SD card) clock.
+#[deprecated(since = "0.2.0", note = "use `mailbox::clock_rate(Clock::Emmc2)`")]
 pub fn emmc2_clock() -> Result<HertzU32, Error> {
     rate(Clock::Emmc2)
 }

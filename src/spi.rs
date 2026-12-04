@@ -6,7 +6,7 @@
 //! # use embedded_hal::spi::{SpiBus, MODE_0};
 //! let p = Peripherals::take().unwrap();
 //! let pins = Pins::new(p.GPIO);
-//! let core = bcm2711_hal::clocks::measured_core_clock().unwrap();
+//! let core = bcm2711_hal::clocks::core_clock().unwrap();
 //! let pins = (pins.gpio11.into_alt0(), pins.gpio10.into_alt0(), pins.gpio9.into_alt0());
 //! let mut spi = Spi::new(p.SPI0, pins, 1.MHz(), MODE_0, core);
 //! let mut buf = [0x9F, 0, 0, 0];
@@ -19,7 +19,7 @@
 //! The core clock can change with the firmware's frequency scaling unless
 //! config.txt fixes it (`core_freq` / `core_freq_min`, as `boot/config.txt`
 //! does), and under-voltage throttling lowers it anyway; pass the value
-//! from [`clocks::measured_core_clock`](crate::clocks::measured_core_clock),
+//! from [`clocks::core_clock`](crate::clocks::core_clock),
 //! not `mailbox::clock_rate(Clock::Core)`, which reports the configured
 //! rate.
 //!

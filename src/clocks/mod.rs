@@ -43,7 +43,7 @@
 //!
 //! The firmware programs the PLLs (A, B, C, D on the BCM2711; PLLH exists
 //! only on the BCM2835) and most clock generators. [`pll_rate`],
-//! [`pll_channel_rate`] and [`ClockManager::firmware_clock_rate`] compute
+//! [`pll_channel_rate`] and [`measured_rate`] compute
 //! their rates from the A2W and CM registers, as Linux' `clk-bcm2835` does
 //! (`bcm2835_pll_get_rate`, `bcm2835_clock_rate_from_divisor`); nothing is
 //! written. The PLL sources of [`ClockManager::enable`] use these readings,
@@ -88,7 +88,7 @@
 //! SMI, the PL011 reference clock, the Arasan EMMC clock);
 //! [`ClockManager::enable`] checks their divider width and maximum output
 //! frequency from this table. All others are read-only:
-//! [`ClockManager::cm_clock_rate`].
+//! [`measured_rate`].
 //!
 //! The firmware binaries only write power-down and channel-disable
 //! constants to these registers; the dividers are computed at run time, so
@@ -105,7 +105,9 @@ mod pll;
 #[cfg(test)]
 mod tests;
 
-pub use cm_clock::{CmClock, CmClockInfo, cm_clock_rate, measured_core_clock, measured_rate};
+#[allow(deprecated)]
+pub use cm_clock::measured_core_clock;
+pub use cm_clock::{CmClock, CmClockInfo, cm_clock_rate, core_clock, measured_rate};
 pub use divisor::{compute_divisor, compute_divisor_for, output_hz};
 pub use gpclk::{GpClock, GpClockOutput, GpClockPin, Gpclk0, Gpclk1, Gpclk2};
 pub use manager::ClockManager;
@@ -326,6 +328,7 @@ pub enum Error {
 }
 
 /// Former name of [`CmClock`] (read-only readout of firmware clocks).
+#[deprecated(since = "0.2.0", note = "use `CmClock`")]
 pub type FirmwareClock = CmClock;
 
 /// Clocks owned by the VideoCore firmware, through the mailbox.
@@ -334,7 +337,7 @@ pub type FirmwareClock = CmClock;
 ///
 /// The I2C, SPI, mini UART and SPI1 dividers divide the VPU core clock.
 /// After [`set_core_clock`](firmware::set_core_clock), pass the new rate
-/// ([`measured_core_clock`]) to their `set_core_clock` methods
+/// ([`core_clock`]) to their `set_core_clock` methods
 /// (`i2c::I2c`, `spi::Spi`, `aux::MiniUart`, `aux::AuxSpi`), between
 /// transfers. `core_freq` in config.txt pins the clock at boot; the
 /// firmware may still lower it when throttling.

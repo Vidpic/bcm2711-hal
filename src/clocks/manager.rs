@@ -1,6 +1,5 @@
 //! `ClockManager`: owner of the CM registers, starts and stops the user-programmable generators.
 
-use super::cm_clock::parent_rate;
 use super::divisor::check_format;
 use super::*;
 use crate::pac::{self, Mmio, Peripheral};
@@ -153,21 +152,15 @@ impl ClockManager {
         Some(HertzU32::from_raw(output_hz(src.raw(), divi, divf, mash)))
     }
 
-    /// Rate of any clock generator from its CTL/DIV registers and the PLL
-    /// readings. `None` if it is off or its source is unknown. Read only.
+    /// Rate of any clock generator; same as [`measured_rate`].
+    #[deprecated(since = "0.2.0", note = "use `clocks::measured_rate`")]
     pub fn cm_clock_rate(&self, clock: CmClock) -> Option<HertzU32> {
-        let info = clock.info();
-        let ctl = self.regs.read(info.ctl);
-        if ctl & CTL_ENAB == 0 {
-            return None;
-        }
-        let parent = parent_rate(info.parents, ctl & CTL_SRC_MASK)?;
-        let div = self.regs.read(info.ctl + 4);
-        cm_clock_rate(parent, div, info.int_bits, info.frac_bits).map(HertzU32::from_raw)
+        measured_rate(clock)
     }
 
-    /// Same as [`Self::cm_clock_rate`] (former name).
-    pub fn firmware_clock_rate(&self, clock: FirmwareClock) -> Option<HertzU32> {
-        self.cm_clock_rate(clock)
+    /// Rate of any clock generator; same as [`measured_rate`].
+    #[deprecated(since = "0.2.0", note = "use `clocks::measured_rate`")]
+    pub fn firmware_clock_rate(&self, clock: CmClock) -> Option<HertzU32> {
+        measured_rate(clock)
     }
 }
